@@ -64,7 +64,7 @@ structure DihedralGenerators (G : PlaneGroup) where
   /-- Its typed crystallographic order. -/
   order : DihedralRotationOrder
   /-- The selected rotation has the advertised exact order. -/
-  rotation_order : orderOf rotation.1 = order.toNat
+  rotation_order : orderOf rotation.val = order.toNat
 
 namespace DihedralGenerators
 
@@ -78,7 +78,7 @@ theorem pointGroupHasMultipleReflections (d : DihedralGenerators G) :
 
 /-- The adjacent second reflection, chosen so that `reflection * secondReflection = rotation`. -/
 @[expose] def secondReflection (d : DihedralGenerators G) : pointGroup G.carrier :=
-  d.reflection * d.rotation.1
+  d.reflection * d.rotation.val
 
 /-- The first selected reflection is an involution. -/
 theorem reflection_sq (d : DihedralGenerators G) : d.reflection ^ 2 = 1 :=
@@ -89,9 +89,9 @@ theorem secondReflection_reversing (d : DihedralGenerators G) :
     d.secondReflection ∉ orientationPreservingPointGroup G := by
   intro hsecond
   apply d.reflection_reversing
-  have hrinv : (d.rotation.1 : pointGroup G.carrier)⁻¹ ∈
+  have hrinv : (d.rotation.val : pointGroup G.carrier)⁻¹ ∈
       orientationPreservingPointGroup G :=
-    (orientationPreservingPointGroup G).inv_mem d.rotation.2
+    (orientationPreservingPointGroup G).inv_mem d.rotation.property
   have hmul := (orientationPreservingPointGroup G).mul_mem hsecond hrinv
   simpa [secondReflection, mul_assoc] using hmul
 
@@ -102,37 +102,37 @@ theorem secondReflection_sq (d : DihedralGenerators G) :
 
 /-- The product of the adjacent reflections is the selected positive generator. -/
 theorem reflection_mul_secondReflection (d : DihedralGenerators G) :
-    d.reflection * d.secondReflection = d.rotation.1 := by
+    d.reflection * d.secondReflection = d.rotation.val := by
   rw [secondReflection, ← mul_assoc]
   rw [show d.reflection * d.reflection = 1 by simpa [pow_two] using d.reflection_sq]
   simp
 
 /-- The selected reversing generator conjugates the positive generator to its inverse. -/
 theorem reflection_conjugates_rotation (d : DihedralGenerators G) :
-    d.reflection * d.rotation.1 * d.reflection⁻¹ = (d.rotation.1)⁻¹ :=
+    d.reflection * d.rotation.val * d.reflection⁻¹ = (d.rotation.val)⁻¹ :=
   pointGroup_reversing_conjugates_to_inverse G d.reflection
     d.reflection_reversing d.rotation
 
 /-- Commuting a reflection past the positive generator inverts the generator. -/
 theorem reflection_mul_rotation (d : DihedralGenerators G) :
-    d.reflection * d.rotation.1 = (d.rotation.1)⁻¹ * d.reflection := by
+    d.reflection * d.rotation.val = (d.rotation.val)⁻¹ * d.reflection := by
   calc
-    d.reflection * d.rotation.1 =
-        (d.reflection * d.rotation.1 * d.reflection⁻¹) * d.reflection := by
+    d.reflection * d.rotation.val =
+        (d.reflection * d.rotation.val * d.reflection⁻¹) * d.reflection := by
       group
-    _ = (d.rotation.1)⁻¹ * d.reflection := by
+    _ = (d.rotation.val)⁻¹ * d.reflection := by
       rw [d.reflection_conjugates_rotation]
 
 /-- Replace the selected reflection by another reflection in the same reversing coset. -/
 @[expose] def rotateReflection (d : DihedralGenerators G) (n : ℕ) :
     DihedralGenerators G where
   rotation := d.rotation
-  reflection := d.reflection * d.rotation.1 ^ n
+  reflection := d.reflection * d.rotation.val ^ n
   reflection_reversing := by
     intro h
     apply d.reflection_reversing
-    have hp : d.rotation.1 ^ n ∈ orientationPreservingPointGroup G := by
-      exact (d.rotation ^ n).2
+    have hp : d.rotation.val ^ n ∈ orientationPreservingPointGroup G := by
+      exact (d.rotation ^ n).property
     have hpinv := (orientationPreservingPointGroup G).inv_mem hp
     have hm := (orientationPreservingPointGroup G).mul_mem h hpinv
     simpa [mul_assoc] using hm
@@ -148,7 +148,7 @@ theorem rotateReflection_rotation (d : DihedralGenerators G) (n : ℕ) :
 
 @[simp]
 theorem rotateReflection_reflection (d : DihedralGenerators G) (n : ℕ) :
-    (d.rotateReflection n).reflection = d.reflection * d.rotation.1 ^ n :=
+    (d.rotateReflection n).reflection = d.reflection * d.rotation.val ^ n :=
   rfl
 
 /-- Rotating the selected reflection once makes the old adjacent reflection the new first
@@ -162,9 +162,9 @@ theorem rotateReflection_one_reflection (d : DihedralGenerators G) :
 theorem point_two_coset_normal_form (d : DihedralGenerators G)
     (g : pointGroup G.carrier) :
     (∃ r : orientationPreservingPointGroup G,
-        r ∈ Subgroup.zpowers d.rotation ∧ g = r.1) ∨
+        r ∈ Subgroup.zpowers d.rotation ∧ g = r.val) ∨
       ∃ r : orientationPreservingPointGroup G,
-        r ∈ Subgroup.zpowers d.rotation ∧ g = d.reflection * r.1 := by
+        r ∈ Subgroup.zpowers d.rotation ∧ g = d.reflection * r.val := by
   rcases pointGroup_rotation_or_reflection_mul G d.reflection
       d.reflection_reversing g with hg | ⟨r, hr⟩
   · exact Or.inl ⟨⟨g, hg⟩, d.rotation_generates ⟨g, hg⟩, rfl⟩
@@ -175,11 +175,11 @@ integer power of any selected positive generator on the target. -/
 theorem pointGroupEquiv_rotation_eq_zpow
     {G H : PlaneGroup} (e : TranslationPreservingIso G H)
     (dG : DihedralGenerators G) (dH : DihedralGenerators H) :
-    ∃ k : ℤ, e.pointGroupEquiv dG.rotation.1 = dH.rotation.1 ^ k := by
+    ∃ k : ℤ, e.pointGroupEquiv dG.rotation.val = dH.rotation.val ^ k := by
   let rH : orientationPreservingPointGroup H :=
-    ⟨e.pointGroupEquiv dG.rotation.1,
-      (e.pointGroupEquiv_mem_orientationPreserving_iff dG.rotation.1).2
-        dG.rotation.2⟩
+    ⟨e.pointGroupEquiv dG.rotation.val,
+      (e.pointGroupEquiv_mem_orientationPreserving_iff dG.rotation.val).2
+        dG.rotation.property⟩
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (dH.rotation_generates rH)
   refine ⟨k, ?_⟩
   have hkval := congrArg Subtype.val hk
@@ -191,7 +191,7 @@ theorem pointGroupEquiv_reflection_eq_mul_zpow
     {G H : PlaneGroup} (e : TranslationPreservingIso G H)
     (dG : DihedralGenerators G) (dH : DihedralGenerators H) :
     ∃ k : ℤ,
-      e.pointGroupEquiv dG.reflection = dH.reflection * dH.rotation.1 ^ k := by
+      e.pointGroupEquiv dG.reflection = dH.reflection * dH.rotation.val ^ k := by
   have hsH : e.pointGroupEquiv dG.reflection ∉
       orientationPreservingPointGroup H := by
     intro hs
@@ -202,22 +202,22 @@ theorem pointGroupEquiv_reflection_eq_mul_zpow
   · exfalso
     apply hsH
     rw [hr]
-    exact r.2
+    exact r.property
   · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hrpow
-    have hkval : dH.rotation.1 ^ k = r.1 := by
+    have hkval : dH.rotation.val ^ k = r.val := by
       simpa using congrArg Subtype.val hk
     refine ⟨k, ?_⟩
     calc
-      e.pointGroupEquiv dG.reflection = dH.reflection * r.1 := hr
-      _ = dH.reflection * dH.rotation.1 ^ k := by rw [hkval]
+      e.pointGroupEquiv dG.reflection = dH.reflection * r.val := hr
+      _ = dH.reflection * dH.rotation.val ^ k := by rw [hkval]
 
 /-- Combined generator-coset bridge used by equivalence and uniqueness arguments. -/
 theorem pointGroupEquiv_generators_zpower_normal_form
     {G H : PlaneGroup} (e : TranslationPreservingIso G H)
     (dG : DihedralGenerators G) (dH : DihedralGenerators H) :
-    (∃ k : ℤ, e.pointGroupEquiv dG.rotation.1 = dH.rotation.1 ^ k) ∧
+    (∃ k : ℤ, e.pointGroupEquiv dG.rotation.val = dH.rotation.val ^ k) ∧
       ∃ k : ℤ,
-        e.pointGroupEquiv dG.reflection = dH.reflection * dH.rotation.1 ^ k :=
+        e.pointGroupEquiv dG.reflection = dH.reflection * dH.rotation.val ^ k :=
   ⟨pointGroupEquiv_rotation_eq_zpow e dG dH,
     pointGroupEquiv_reflection_eq_mul_zpow e dG dH⟩
 
@@ -821,7 +821,7 @@ lemma reflectionActionIsCentered_of_toMatrix
     (G.latticeAction s).toLinearMap u
   rw [hmat, hu] at haction
   have haction_i := congrFun haction i
-  simp only [map_add, Finsupp.coe_add, Pi.add_apply]
+  simp only [map_add, FunLike.coe_add, Pi.add_apply]
   calc
     (b.repr u) i + (b.repr (G.latticeAction s u)) i =
         w i + (M *ᵥ w) i := by
@@ -969,21 +969,21 @@ lemma latticeAction_inverse_toMatrix
 lemma reversing_matrix_relation
     (G : PlaneGroup) (d : DihedralGenerators G)
     (b : Module.Basis (Fin 2) ℤ G.translationLattice.carrier) (c : ℤ)
-    (hrot : LinearMap.toMatrix b b (G.latticeAction d.rotation.1).toLinearMap =
+    (hrot : LinearMap.toMatrix b b (G.latticeAction d.rotation.val).toLinearMap =
       rotationMatrix c) :
     LinearMap.toMatrix b b (G.latticeAction d.reflection).toLinearMap *
         rotationMatrix c =
       dihedralRotationInverseMatrix c *
         LinearMap.toMatrix b b (G.latticeAction d.reflection).toLinearMap := by
   let B := LinearMap.toMatrix b b (G.latticeAction d.reflection).toLinearMap
-  have hinv := G.latticeAction_inverse_toMatrix d.rotation.1 b c hrot
+  have hinv := G.latticeAction_inverse_toMatrix d.rotation.val b c hrot
   calc
     B * rotationMatrix c =
         LinearMap.toMatrix b b
-          (G.latticeAction (d.reflection * d.rotation.1)).toLinearMap := by
+          (G.latticeAction (d.reflection * d.rotation.val)).toLinearMap := by
       rw [G.latticeAction_toMatrix_mul, hrot]
     _ = LinearMap.toMatrix b b
-          (G.latticeAction ((d.rotation.1)⁻¹ * d.reflection)).toLinearMap := by
+          (G.latticeAction ((d.rotation.val)⁻¹ * d.reflection)).toLinearMap := by
       rw [d.reflection_mul_rotation]
     _ = dihedralRotationInverseMatrix c * B := by
       rw [G.latticeAction_toMatrix_mul, hinv]
@@ -1007,7 +1007,7 @@ structure DihedralLatticeNormalForm (G : PlaneGroup) (d : DihedralGenerators G) 
   order_eq : form.order = d.order
   basis : Module.Basis (Fin 2) ℤ G.translationLattice.carrier
   rotation_matrix_eq :
-    LinearMap.toMatrix basis basis (G.latticeAction d.rotation.1).toLinearMap =
+    LinearMap.toMatrix basis basis (G.latticeAction d.rotation.val).toLinearMap =
       form.rotationMatrix
   reflection_matrix_eq :
     LinearMap.toMatrix basis basis (G.latticeAction d.reflection).toLinearMap =
@@ -1227,11 +1227,11 @@ theorem p31m_reflectionFixedSubmodule_le_ker
   · exfalso
     apply hs
     rw [hrs]
-    exact r.2
+    exact r.property
   · have hdorder : d.order = .three := by
       rw [← N.order_eq, hform]
       rfl
-    have horderPoint : orderOf d.rotation.1 = 3 := by
+    have horderPoint : orderOf d.rotation.val = 3 := by
       simpa [hdorder, DihedralRotationOrder.toNat] using d.rotation_order
     have horder : orderOf d.rotation = 3 := by
       rw [← Subgroup.orderOf_coe]
@@ -1242,9 +1242,9 @@ theorem p31m_reflectionFixedSubmodule_le_ker
     rw [horder] at hrange
     simp only [Finset.mem_image, Finset.mem_range] at hrange
     obtain ⟨n, hn, hpow⟩ := hrange
-    have hpowval : d.rotation.1 ^ n = r.1 := by
+    have hpowval : d.rotation.val ^ n = r.val := by
       simpa using congrArg Subtype.val hpow
-    have hrs' : s = d.reflection * d.rotation.1 ^ n := by
+    have hrs' : s = d.reflection * d.rotation.val ^ n := by
       rw [hrs, hpowval]
     have hmat : LinearMap.toMatrix N.basis N.basis
           (G.latticeAction s).toLinearMap =
@@ -1451,7 +1451,7 @@ end DihedralLatticeNormalForm
     (G : PlaneGroup) (d : DihedralGenerators G) (form : DihedralLatticeForm)
     (horder : form.order = d.order)
     (b : Module.Basis (Fin 2) ℤ G.translationLattice.carrier)
-    (hrot : LinearMap.toMatrix b b (G.latticeAction d.rotation.1).toLinearMap =
+    (hrot : LinearMap.toMatrix b b (G.latticeAction d.rotation.val).toLinearMap =
       form.rotationMatrix)
     (href : LinearMap.toMatrix b b (G.latticeAction d.reflection).toLinearMap =
       form.reflectionMatrix) :
@@ -1474,15 +1474,15 @@ lemma rotateReflection_toMatrix
     LinearMap.toMatrix b b
         (G.latticeAction (d.rotateReflection n).reflection).toLinearMap =
       LinearMap.toMatrix b b (G.latticeAction d.reflection).toLinearMap *
-        (LinearMap.toMatrix b b (G.latticeAction d.rotation.1).toLinearMap) ^ n := by
+        (LinearMap.toMatrix b b (G.latticeAction d.rotation.val).toLinearMap) ^ n := by
   rw [DihedralGenerators.rotateReflection_reflection,
     G.latticeAction_toMatrix_mul, G.latticeAction_toMatrix_pow]
 
 /-- A positive point element of order two is central inversion on the plane. -/
 lemma orientationPreserving_eq_neg_of_order_two (G : PlaneGroup)
-    (r : orientationPreservingPointGroup G) (hr : orderOf r.1 = 2) :
-    (r.1 : Plane ≃ₗᵢ[ℝ] Plane) = LinearIsometryEquiv.neg ℝ := by
-  have htrace : (G.latticeActionMatrix r.1).trace = -2 := by
+    (r : orientationPreservingPointGroup G) (hr : orderOf r.val = 2) :
+    (r.val : Plane ≃ₗᵢ[ℝ] Plane) = LinearIsometryEquiv.neg ℝ := by
+  have htrace : (G.latticeActionMatrix r.val).trace = -2 := by
     rcases G.orientationPreserving_trace_order_cases r with
       h | h | h | h | h
     · exact h.1
@@ -1491,24 +1491,24 @@ lemma orientationPreserving_eq_neg_of_order_two (G : PlaneGroup)
     · omega
     · omega
   apply eq_neg_of_trace_eq_neg_two
-  rw [← G.trace_cast r.1]
+  rw [← G.trace_cast r.val]
   exact_mod_cast htrace
 
 /-- In any integer basis, a positive order-two lattice action is `-I`. -/
 lemma orderTwo_rotation_toMatrix
     (G : PlaneGroup) (r : orientationPreservingPointGroup G)
-    (hr : orderOf r.1 = 2)
+    (hr : orderOf r.val = 2)
     (b : Module.Basis (Fin 2) ℤ G.translationLattice.carrier) :
-    LinearMap.toMatrix b b (G.latticeAction r.1).toLinearMap =
+    LinearMap.toMatrix b b (G.latticeAction r.val).toLinearMap =
       dihedralRotationMatrix2 := by
   have hneg := orientationPreserving_eq_neg_of_order_two G r hr
   ext i j
   rw [LinearMap.toMatrix_apply]
-  change b.repr (G.latticeAction r.1 (b j)) i = _
-  have hb : G.latticeAction r.1 (b j) = -(b j) := by
+  change b.repr (G.latticeAction r.val (b j)) i = _
+  have hb : G.latticeAction r.val (b j) = -(b j) := by
     apply Subtype.ext
     rw [G.latticeAction_coe]
-    change (r.1 : Plane ≃ₗᵢ[ℝ] Plane) (b j : Plane) = -(b j : Plane)
+    change (r.val : Plane ≃ₗᵢ[ℝ] Plane) (b j : Plane) = -(b j : Plane)
     rw [hneg]
     rfl
   rw [hb]
@@ -1543,14 +1543,14 @@ theorem rotateReflection_one_secondReflection
   have horder : d.order = .two := by
     rw [← N.order_eq, hform]
     rfl
-  have hrorder : orderOf d.rotation.1 = 2 := by
+  have hrorder : orderOf d.rotation.val = 2 := by
     simpa [horder, DihedralRotationOrder.toNat] using d.rotation_order
-  have hrpow : d.rotation.1 ^ 2 = 1 := by
-    simpa [hrorder] using pow_orderOf_eq_one d.rotation.1
+  have hrpow : d.rotation.val ^ 2 = 1 := by
+    simpa [hrorder] using pow_orderOf_eq_one d.rotation.val
   simp only [DihedralGenerators.secondReflection,
     DihedralGenerators.rotateReflection_reflection,
     DihedralGenerators.rotateReflection_rotation, pow_one]
-  rw [mul_assoc, show d.rotation.1 * d.rotation.1 = 1 by
+  rw [mul_assoc, show d.rotation.val * d.rotation.val = 1 by
     simpa [pow_two] using hrpow]
   simp
 
@@ -1571,7 +1571,7 @@ normal form remains `orderTwoPrimitive`. -/
   have horder : d.order = .two := by
     rw [← N.order_eq, hform]
     rfl
-  have hrorder : orderOf d.rotation.1 = 2 := by
+  have hrorder : orderOf d.rotation.val = 2 := by
     simpa [horder, DihedralRotationOrder.toNat] using d.rotation_order
   refine DihedralLatticeNormalForm.ofMatrices G (d.rotateReflection 1)
     .orderTwoPrimitive ?_ N.swappedBasis ?_ ?_
@@ -1611,7 +1611,7 @@ theorem exists_orderTwo_dihedralLatticeNormalForm
     Nonempty (DihedralLatticeNormalForm G d) := by
   obtain ⟨N⟩ := G.exists_reflectionLatticeNormalForm d.reflection
     d.reflection_reversing
-  have hrorder : orderOf d.rotation.1 = 2 := by
+  have hrorder : orderOf d.rotation.val = 2 := by
     simpa [horder, DihedralRotationOrder.toNat] using d.rotation_order
   have hrot := orderTwo_rotation_toMatrix G d.rotation hrorder N.basis
   cases hkind : N.kind with
@@ -1622,7 +1622,7 @@ theorem exists_orderTwo_dihedralLatticeNormalForm
       · rw [DihedralGenerators.secondReflection, G.latticeAction_mul]
         change LinearMap.toMatrix N.basis N.basis
           ((G.latticeAction d.reflection).toLinearMap *
-            (G.latticeAction d.rotation.1).toLinearMap) = _
+            (G.latticeAction d.rotation.val).toLinearMap) = _
         rw [LinearMap.toMatrix_mul N.basis]
         rw [N.matrix_eq, hrot]
         simp [DihedralLatticeForm.secondReflectionMatrix,
@@ -1635,7 +1635,7 @@ theorem exists_orderTwo_dihedralLatticeNormalForm
       · rw [DihedralGenerators.secondReflection, G.latticeAction_mul]
         change LinearMap.toMatrix N.basis N.basis
           ((G.latticeAction d.reflection).toLinearMap *
-            (G.latticeAction d.rotation.1).toLinearMap) = _
+            (G.latticeAction d.rotation.val).toLinearMap) = _
         rw [LinearMap.toMatrix_mul N.basis]
         rw [N.matrix_eq, hrot]
         simp [DihedralLatticeForm.secondReflectionMatrix,
@@ -1647,7 +1647,7 @@ dihedral action has exactly one of the `p3m1` and `p31m` joint lattice forms. -/
 theorem exists_orderThree_dihedralLatticeNormalForm
     (G : PlaneGroup) (d : DihedralGenerators G) (horder : d.order = .three) :
     ∃ d' : DihedralGenerators G, Nonempty (DihedralLatticeNormalForm G d') := by
-  have hrorder : orderOf d.rotation.1 = 3 := by
+  have hrorder : orderOf d.rotation.val = 3 := by
     simpa [horder, DihedralRotationOrder.toNat] using d.rotation_order
   obtain ⟨R⟩ := G.exists_orderThree_latticeActionNormalForm d.rotation hrorder
   let B := LinearMap.toMatrix R.basis R.basis
@@ -1700,7 +1700,7 @@ has the unique joint lattice form. -/
 theorem exists_orderFour_dihedralLatticeNormalForm
     (G : PlaneGroup) (d : DihedralGenerators G) (horder : d.order = .four) :
     ∃ d' : DihedralGenerators G, Nonempty (DihedralLatticeNormalForm G d') := by
-  have hrorder : orderOf d.rotation.1 = 4 := by
+  have hrorder : orderOf d.rotation.val = 4 := by
     simpa [horder, DihedralRotationOrder.toNat] using d.rotation_order
   obtain ⟨R⟩ := G.exists_orderFour_latticeActionNormalForm d.rotation hrorder
   let B := LinearMap.toMatrix R.basis R.basis
@@ -1733,7 +1733,7 @@ theorem exists_orderFour_dihedralLatticeNormalForm
 theorem exists_orderSix_dihedralLatticeNormalForm
     (G : PlaneGroup) (d : DihedralGenerators G) (horder : d.order = .six) :
     ∃ d' : DihedralGenerators G, Nonempty (DihedralLatticeNormalForm G d') := by
-  have hrorder : orderOf d.rotation.1 = 6 := by
+  have hrorder : orderOf d.rotation.val = 6 := by
     simpa [horder, DihedralRotationOrder.toNat] using d.rotation_order
   obtain ⟨R⟩ := G.exists_orderSix_latticeActionNormalForm d.rotation hrorder
   let B := LinearMap.toMatrix R.basis R.basis

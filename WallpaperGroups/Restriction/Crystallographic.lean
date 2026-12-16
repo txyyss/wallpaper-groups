@@ -423,29 +423,29 @@ its exact point-group order.
 -/
 theorem orientationPreserving_trace_order_cases (G : PlaneGroup)
     (h : orientationPreservingPointGroup G) :
-    ((G.latticeActionMatrix h.1).trace = -2 ∧ orderOf h.1 = 2) ∨
-    ((G.latticeActionMatrix h.1).trace = -1 ∧ orderOf h.1 = 3) ∨
-    ((G.latticeActionMatrix h.1).trace = 0 ∧ orderOf h.1 = 4) ∨
-    ((G.latticeActionMatrix h.1).trace = 1 ∧ orderOf h.1 = 6) ∨
-    ((G.latticeActionMatrix h.1).trace = 2 ∧ orderOf h.1 = 1) := by
-  let U := G.integralRepresentation h.1
+    ((G.latticeActionMatrix h.val).trace = -2 ∧ orderOf h.val = 2) ∨
+    ((G.latticeActionMatrix h.val).trace = -1 ∧ orderOf h.val = 3) ∨
+    ((G.latticeActionMatrix h.val).trace = 0 ∧ orderOf h.val = 4) ∨
+    ((G.latticeActionMatrix h.val).trace = 1 ∧ orderOf h.val = 6) ∨
+    ((G.latticeActionMatrix h.val).trace = 2 ∧ orderOf h.val = 1) := by
+  let U := G.integralRepresentation h.val
   have hdet : (U : Matrix (Fin 2) (Fin 2) ℤ).det = 1 := by
-    exact G.integral_det_eq_one h.1 (orientationPreserving_det_pos G h)
-  have hord : orderOf U = orderOf h.1 := by
+    exact G.integral_det_eq_one h.val (orientationPreserving_det_pos G h)
+  have hord : orderOf U = orderOf h.val := by
     exact orderOf_injective G.integralRepresentation
-      G.integralRepresentation_injective h.1
-  rcases G.integral_trace_cases h.1 with ht | ht | ht | ht | ht
+      G.integralRepresentation_injective h.val
+  rcases G.integral_trace_cases h.val with ht | ht | ht | ht | ht
   · left
     refine ⟨ht, ?_⟩
     have htR : LinearMap.trace ℝ Plane
-        (h.1 : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv.toLinearMap = -2 := by
-      rw [← G.trace_cast h.1]
+        (h.val : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv.toLinearMap = -2 := by
+      rw [← G.trace_cast h.val]
       exact_mod_cast ht
     have hneg := eq_neg_of_trace_eq_neg_two
-      (h.1 : Plane ≃ₗᵢ[ℝ] Plane) htR
-    have hh2 : h.1 ^ 2 = 1 := by
+      (h.val : Plane ≃ₗᵢ[ℝ] Plane) htR
+    have hh2 : h.val ^ 2 = 1 := by
       apply Subtype.ext
-      change (h.1 : Plane ≃ₗᵢ[ℝ] Plane) ^ 2 = 1
+      change (h.val : Plane ≃ₗᵢ[ℝ] Plane) ^ 2 = 1
       rw [hneg]
       rw [pow_two]
       apply LinearIsometryEquiv.ext
@@ -453,7 +453,7 @@ theorem orientationPreserving_trace_order_cases (G : PlaneGroup)
       change -(-x) = x
       simp
     have hU2 : U ^ 2 = 1 := by
-      change (G.integralRepresentation h.1) ^ 2 = 1
+      change (G.integralRepresentation h.val) ^ 2 = 1
       rw [← map_pow, hh2, map_one]
     have hUne : U ≠ 1 := by
       have htU : (U : Matrix (Fin 2) (Fin 2) ℤ).trace = -2 := ht
@@ -470,12 +470,12 @@ theorem orientationPreserving_trace_order_cases (G : PlaneGroup)
   · right; right; right; right
     refine ⟨ht, ?_⟩
     have htR : LinearMap.trace ℝ Plane
-        (h.1 : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv.toLinearMap = 2 := by
-      rw [← G.trace_cast h.1]
+        (h.val : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv.toLinearMap = 2 := by
+      rw [← G.trace_cast h.val]
       exact_mod_cast ht
     have hone := eq_one_of_trace_eq_two
-      (h.1 : Plane ≃ₗᵢ[ℝ] Plane) htR
-    have hh : h.1 = 1 := by
+      (h.val : Plane ≃ₗᵢ[ℝ] Plane) htR
+    have hh : h.val = 1 := by
       apply Subtype.ext
       exact hone
     exact orderOf_eq_one_iff.mpr hh
@@ -483,8 +483,8 @@ theorem orientationPreserving_trace_order_cases (G : PlaneGroup)
 /-- The underlying point-group element of a positive rotation has one of the five allowed orders. -/
 theorem orientationPreserving_point_order_cases (G : PlaneGroup)
     (h : orientationPreservingPointGroup G) :
-    orderOf h.1 = 1 ∨ orderOf h.1 = 2 ∨ orderOf h.1 = 3 ∨
-      orderOf h.1 = 4 ∨ orderOf h.1 = 6 := by
+    orderOf h.val = 1 ∨ orderOf h.val = 2 ∨ orderOf h.val = 3 ∨
+      orderOf h.val = 4 ∨ orderOf h.val = 6 := by
   rcases G.orientationPreserving_trace_order_cases h with
     ⟨_, h2⟩ | ⟨_, h3⟩ | ⟨_, h4⟩ | ⟨_, h6⟩ | ⟨_, h1⟩
   · exact Or.inr (Or.inl h2)
@@ -496,27 +496,27 @@ theorem orientationPreserving_point_order_cases (G : PlaneGroup)
 /-- The integral `GL₂(ℤ)` representation of a positive rotation has an allowed order. -/
 theorem orientationPreserving_integralRepresentation_order_cases (G : PlaneGroup)
     (h : orientationPreservingPointGroup G) :
-    orderOf (G.integralRepresentation h.1) = 1 ∨
-    orderOf (G.integralRepresentation h.1) = 2 ∨
-    orderOf (G.integralRepresentation h.1) = 3 ∨
-    orderOf (G.integralRepresentation h.1) = 4 ∨
-    orderOf (G.integralRepresentation h.1) = 6 := by
+    orderOf (G.integralRepresentation h.val) = 1 ∨
+    orderOf (G.integralRepresentation h.val) = 2 ∨
+    orderOf (G.integralRepresentation h.val) = 3 ∨
+    orderOf (G.integralRepresentation h.val) = 4 ∨
+    orderOf (G.integralRepresentation h.val) = 6 := by
   have hord := orderOf_injective G.integralRepresentation
-    G.integralRepresentation_injective h.1
+    G.integralRepresentation_injective h.val
   rw [hord]
   exact G.orientationPreserving_point_order_cases h
 
 /-- Every orientation-preserving point-group element has crystallographic order. -/
 theorem orientationPreserving_order_isCrystallographic (G : PlaneGroup)
     (h : orientationPreservingPointGroup G) :
-    IsCrystallographicOrder (orderOf h.1) := by
+    IsCrystallographicOrder (orderOf h.val) := by
   simpa [IsCrystallographicOrder] using G.orientationPreserving_point_order_cases h
 
 /-- Typed form of the crystallographic restriction for one orientation-preserving element. -/
 theorem orientationPreserving_order_eq_toNat (G : PlaneGroup)
     (h : orientationPreservingPointGroup G) :
-    ∃ q : CrystallographicOrder, orderOf h.1 = q.toNat :=
-  (isCrystallographicOrder_iff_exists_toNat (orderOf h.1)).mp
+    ∃ q : CrystallographicOrder, orderOf h.val = q.toNat :=
+  (isCrystallographicOrder_iff_exists_toNat (orderOf h.val)).mp
     (G.orientationPreserving_order_isCrystallographic h)
 
 /-- The order of the entire orientation-preserving point subgroup is crystallographic. -/
@@ -531,7 +531,7 @@ theorem orientationPreserving_subgroup_order_isCrystallographic (G : PlaneGroup)
   have hinj : Function.Injective (orientationPreservingPointGroup G).subtype := by
     intro a b hab
     exact Subtype.ext hab
-  have hord : orderOf h.1 = orderOf h :=
+  have hord : orderOf h.val = orderOf h :=
     orderOf_injective (orientationPreservingPointGroup G).subtype hinj h
   rw [← hord]
   exact G.orientationPreserving_order_isCrystallographic h
@@ -546,24 +546,24 @@ theorem orientationPreserving_subgroup_order_eq_toNat (G : PlaneGroup) :
 
 /-- An orientation-preserving element of exact order `3` has integral trace `-1`. -/
 theorem orientationPreserving_trace_eq_of_order_three (G : PlaneGroup)
-    (h : orientationPreservingPointGroup G) (horder : orderOf h.1 = 3) :
-    (G.latticeActionMatrix h.1).trace = -1 := by
+    (h : orientationPreservingPointGroup G) (horder : orderOf h.val = 3) :
+    (G.latticeActionMatrix h.val).trace = -1 := by
   rcases G.orientationPreserving_trace_order_cases h with
     ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩
   all_goals omega
 
 /-- An orientation-preserving element of exact order `4` has integral trace `0`. -/
 theorem orientationPreserving_trace_eq_of_order_four (G : PlaneGroup)
-    (h : orientationPreservingPointGroup G) (horder : orderOf h.1 = 4) :
-    (G.latticeActionMatrix h.1).trace = 0 := by
+    (h : orientationPreservingPointGroup G) (horder : orderOf h.val = 4) :
+    (G.latticeActionMatrix h.val).trace = 0 := by
   rcases G.orientationPreserving_trace_order_cases h with
     ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩
   all_goals omega
 
 /-- An orientation-preserving element of exact order `6` has integral trace `1`. -/
 theorem orientationPreserving_trace_eq_of_order_six (G : PlaneGroup)
-    (h : orientationPreservingPointGroup G) (horder : orderOf h.1 = 6) :
-    (G.latticeActionMatrix h.1).trace = 1 := by
+    (h : orientationPreservingPointGroup G) (horder : orderOf h.val = 6) :
+    (G.latticeActionMatrix h.val).trace = 1 := by
   rcases G.orientationPreserving_trace_order_cases h with
     ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩ | ⟨ht, ho⟩
   all_goals omega

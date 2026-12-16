@@ -52,10 +52,10 @@ theorem orientationPreserving_fixed_eq_zero
     (r : orientationPreservingPointGroup G)
     (hr_ne : r ≠ 1)
     {x : Plane}
-    (hx : (r.1 : Plane ≃ₗᵢ[ℝ] Plane) x = x) :
+    (hx : (r.val : Plane ≃ₗᵢ[ℝ] Plane) x = x) :
     x = 0 := by
   apply positive_isometry_fixed_eq_zero
-    (r.1 : Plane ≃ₗᵢ[ℝ] Plane)
+    (r.val : Plane ≃ₗᵢ[ℝ] Plane)
     (orientationPreserving_det_pos G r)
   · intro hr
     apply hr_ne
@@ -131,18 +131,18 @@ theorem orientationPreserving_lift_pow_eq_one
     (r : orientationPreservingPointGroup G)
     (hr_ne : r ≠ 1)
     (g : G.carrier)
-    (hg : pointProjection G.carrier g = r.1)
+    (hg : pointProjection G.carrier g = r.val)
     (q : ℕ)
-    (hrq : r.1 ^ q = 1) :
+    (hrq : r.val ^ q = 1) :
     (g : EuclideanMotion Plane) ^ q = 1 := by
   have hlinear_g : linearPart (g : EuclideanMotion Plane) =
-      (r.1 : Plane ≃ₗᵢ[ℝ] Plane) := by
+      (r.val : Plane ≃ₗᵢ[ℝ] Plane) := by
     simpa only [pointProjection_coe] using congrArg Subtype.val hg
   have hlinear_pow : linearPart ((g : EuclideanMotion Plane) ^ q) = 1 := by
     rw [map_pow, hlinear_g]
     exact congrArg Subtype.val hrq
   have hfixed :
-      (r.1 : Plane ≃ₗᵢ[ℝ] Plane)
+      (r.val : Plane ≃ₗᵢ[ℝ] Plane)
           (translationPart ((g : EuclideanMotion Plane) ^ q)) =
         translationPart ((g : EuclideanMotion Plane) ^ q) := by
     rw [← hlinear_g]
@@ -158,10 +158,10 @@ theorem orientationPreserving_lift_pow_orderOf_eq_one
     (r : orientationPreservingPointGroup G)
     (hr_ne : r ≠ 1)
     (g : G.carrier)
-    (hg : pointProjection G.carrier g = r.1) :
-    (g : EuclideanMotion Plane) ^ orderOf r.1 = 1 := by
+    (hg : pointProjection G.carrier g = r.val) :
+    (g : EuclideanMotion Plane) ^ orderOf r.val = 1 := by
   exact orientationPreserving_lift_pow_eq_one G r hr_ne g hg
-    (orderOf r.1) (pow_orderOf_eq_one r.1)
+    (orderOf r.val) (pow_orderOf_eq_one r.val)
 
 /-- Raw power-translation data vanish for a nonidentity rotation.  M5 will package the analogous
 general finite-order datum as a quotient-valued shift class. -/
@@ -170,8 +170,8 @@ theorem orientationPreserving_lift_powerShift_eq_zero
     (r : orientationPreservingPointGroup G)
     (hr_ne : r ≠ 1)
     (g : G.carrier)
-    (hg : pointProjection G.carrier g = r.1) :
-    translationPart ((g : EuclideanMotion Plane) ^ orderOf r.1) = 0 := by
+    (hg : pointProjection G.carrier g = r.val) :
+    translationPart ((g : EuclideanMotion Plane) ^ orderOf r.val) = 0 := by
   rw [orientationPreserving_lift_pow_orderOf_eq_one G r hr_ne g hg,
     translationPart_one]
 

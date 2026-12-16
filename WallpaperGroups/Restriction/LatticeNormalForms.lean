@@ -340,22 +340,22 @@ structure LatticeActionNormalForm (G : PlaneGroup) (h : pointGroup G.carrier)
 theorem exists_latticeActionNormalForm_of_trace
     (G : PlaneGroup) (h : orientationPreservingPointGroup G) (c : ℤ)
     (hc : c = -1 ∨ c = 0 ∨ c = 1)
-    (htrace : (G.latticeActionMatrix h.1).trace = c) :
-    Nonempty (LatticeActionNormalForm G h.1 (rotationMatrix c)) := by
+    (htrace : (G.latticeActionMatrix h.val).trace = c) :
+    Nonempty (LatticeActionNormalForm G h.val (rotationMatrix c)) := by
   let L := G.translationLattice
-  let A := G.latticeAction h.1
-  let φ : Plane ≃ₗᵢ[ℝ] Plane := (h.1 : Plane ≃ₗᵢ[ℝ] Plane)
+  let A := G.latticeAction h.val
+  let φ : Plane ≃ₗᵢ[ℝ] Plane := (h.val : Plane ≃ₗᵢ[ℝ] Plane)
   obtain ⟨t⟩ := L.exists_shortestVector
   have hdet : LinearMap.det φ.toLinearEquiv.toLinearMap = 1 :=
     positive_isometry_det_eq_one φ (orientationPreserving_det_pos G h)
   have hinner : ⟪(t.vector : Plane), φ (t.vector : Plane)⟫_ℝ =
       (c : ℝ) / 2 * ‖(t.vector : Plane)‖ ^ 2 := by
     rw [linearIsometry_inner_map_eq_trace_half φ hdet]
-    rw [← G.trace_cast h.1]
+    rw [← G.trace_cast h.val]
     rw [htrace]
   have hcR : (c : ℝ) = -1 ∨ (c : ℝ) = 0 ∨ (c : ℝ) = 1 := by
     rcases hc with rfl | rfl | rfl <;> norm_num
-  let b := L.shortestOrbitBasis A φ (G.latticeAction_coe h.1) t (c : ℝ) hcR hinner
+  let b := L.shortestOrbitBasis A φ (G.latticeAction_coe h.val) t (c : ℝ) hcR hinner
   have hb0 : b 0 = t.vector := by simp [b, RankTwoLattice.shortestOrbitBasis]
   have hb1 : b 1 = A t.vector := by simp [b, RankTwoLattice.shortestOrbitBasis]
   let N := LinearMap.toMatrix b b A.toLinearMap
@@ -368,8 +368,8 @@ theorem exists_latticeActionNormalForm_of_trace
           LinearMap.trace_eq_matrix_trace ℤ L.basis A.toLinearMap
       _ = c := by
         simpa [L, A, latticeActionMatrix] using htrace
-  have hdetOld : (G.latticeActionMatrix h.1).det = 1 :=
-    G.integral_det_eq_one h.1 (orientationPreserving_det_pos G h)
+  have hdetOld : (G.latticeActionMatrix h.val).det = 1 :=
+    G.integral_det_eq_one h.val (orientationPreserving_det_pos G h)
   have hdetN : N.det = 1 := by
     calc
       N.det = LinearMap.det A.toLinearMap :=
@@ -408,8 +408,8 @@ theorem exists_latticeActionNormalForm_of_trace
 /-- An orientation-preserving element of order three has the standard shortest-orbit basis. -/
 theorem exists_orderThree_latticeActionNormalForm
     (G : PlaneGroup) (h : orientationPreservingPointGroup G)
-    (horder : orderOf h.1 = 3) :
-    Nonempty (LatticeActionNormalForm G h.1 rotationMatrix3) := by
+    (horder : orderOf h.val = 3) :
+    Nonempty (LatticeActionNormalForm G h.val rotationMatrix3) := by
   simpa [rotationMatrix3] using
     exists_latticeActionNormalForm_of_trace G h (-1) (Or.inl rfl)
       (G.orientationPreserving_trace_eq_of_order_three h horder)
@@ -417,8 +417,8 @@ theorem exists_orderThree_latticeActionNormalForm
 /-- An orientation-preserving element of order four has the standard shortest-orbit basis. -/
 theorem exists_orderFour_latticeActionNormalForm
     (G : PlaneGroup) (h : orientationPreservingPointGroup G)
-    (horder : orderOf h.1 = 4) :
-    Nonempty (LatticeActionNormalForm G h.1 rotationMatrix4) := by
+    (horder : orderOf h.val = 4) :
+    Nonempty (LatticeActionNormalForm G h.val rotationMatrix4) := by
   simpa [rotationMatrix4] using
     exists_latticeActionNormalForm_of_trace G h 0 (Or.inr (Or.inl rfl))
       (G.orientationPreserving_trace_eq_of_order_four h horder)
@@ -426,8 +426,8 @@ theorem exists_orderFour_latticeActionNormalForm
 /-- An orientation-preserving element of order six has the standard shortest-orbit basis. -/
 theorem exists_orderSix_latticeActionNormalForm
     (G : PlaneGroup) (h : orientationPreservingPointGroup G)
-    (horder : orderOf h.1 = 6) :
-    Nonempty (LatticeActionNormalForm G h.1 rotationMatrix6) := by
+    (horder : orderOf h.val = 6) :
+    Nonempty (LatticeActionNormalForm G h.val rotationMatrix6) := by
   simpa [rotationMatrix6] using
     exists_latticeActionNormalForm_of_trace G h 1 (Or.inr (Or.inr rfl))
       (G.orientationPreserving_trace_eq_of_order_six h horder)

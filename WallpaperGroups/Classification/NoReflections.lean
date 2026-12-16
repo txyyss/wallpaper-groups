@@ -259,22 +259,22 @@ structure NoReflectionLatticeNormalForm
 /-- An order-two orientation-preserving point element acts by negation on the full lattice. -/
 theorem latticeAction_eq_neg_of_order_two
     (G : PlaneGroup) (r : orientationPreservingPointGroup G)
-    (hr : orderOf r.1 = 2) (t : G.translationLattice.carrier) :
-    G.latticeAction r.1 t = -t := by
-  have ht : (G.latticeActionMatrix r.1).trace = -2 := by
+    (hr : orderOf r.val = 2) (t : G.translationLattice.carrier) :
+    G.latticeAction r.val t = -t := by
+  have ht : (G.latticeActionMatrix r.val).trace = -2 := by
     rcases G.orientationPreserving_trace_order_cases r with
       ⟨htrace, horder⟩ | ⟨htrace, horder⟩ | ⟨htrace, horder⟩ |
       ⟨htrace, horder⟩ | ⟨htrace, horder⟩
     all_goals omega
   have htR : LinearMap.trace ℝ Plane
-      (r.1 : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv.toLinearMap = -2 := by
-    rw [← G.trace_cast r.1]
+      (r.val : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv.toLinearMap = -2 := by
+    rw [← G.trace_cast r.val]
     exact_mod_cast ht
   have hneg := eq_neg_of_trace_eq_neg_two
-    (r.1 : Plane ≃ₗᵢ[ℝ] Plane) htR
+    (r.val : Plane ≃ₗᵢ[ℝ] Plane) htR
   apply Subtype.ext
   rw [G.latticeAction_coe]
-  change (r.1 : Plane ≃ₗᵢ[ℝ] Plane) (t : Plane) = -(t : Plane)
+  change (r.val : Plane ≃ₗᵢ[ℝ] Plane) (t : Plane) = -(t : Plane)
   rw [hneg]
   rfl
 

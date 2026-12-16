@@ -35,18 +35,18 @@ namespace ReversingPoint
 variable {G : PlaneGroup}
 
 /-- Every reversing point is an involution. -/
-theorem sq (s : ReversingPoint G) : s.1 ^ 2 = 1 :=
-  pointGroup_reversing_sq G s.1 s.2
+theorem sq (s : ReversingPoint G) : s.val ^ 2 = 1 :=
+  pointGroup_reversing_sq G s.val s.property
 
 /-- A fixed, arbitrary lift used only to define the intrinsic vanishing predicate. -/
 def lift (s : ReversingPoint G) : G.carrier :=
-  Classical.choose (pointProjection_surjective G.carrier s.1)
+  Classical.choose (pointProjection_surjective G.carrier s.val)
 
 /-- The chosen motion projects to the specified reversing point. -/
 @[simp]
 theorem lift_projection (s : ReversingPoint G) :
-    pointProjection G.carrier s.lift = s.1 :=
-  Classical.choose_spec (pointProjection_surjective G.carrier s.1)
+    pointProjection G.carrier s.lift = s.val :=
+  Classical.choose_spec (pointProjection_surjective G.carrier s.val)
 
 end ReversingPoint
 
@@ -54,22 +54,22 @@ end ReversingPoint
 chosen lift, `reflectionShiftVanishes_iff_lift` below shows that the proposition is independent
 of this choice. -/
 def reflectionShiftVanishes (G : PlaneGroup) (s : ReversingPoint G) : Prop :=
-  shiftClass G s.1 2 s.sq s.lift s.lift_projection = 0
+  shiftClass G s.val 2 s.sq s.lift s.lift_projection = 0
 
 /-- The shift class computed from the chosen lift agrees with the class computed from any other
 lift of the same reversing point. -/
 theorem reflectionShiftClass_lift_independent
     (G : PlaneGroup) (s : ReversingPoint G)
-    (g : G.carrier) (hg : pointProjection G.carrier g = s.1) :
-    shiftClass G s.1 2 s.sq s.lift s.lift_projection =
-      shiftClass G s.1 2 s.sq g hg :=
-  shiftClass_lift_independent G s.1 2 s.sq s.lift g s.lift_projection hg
+    (g : G.carrier) (hg : pointProjection G.carrier g = s.val) :
+    shiftClass G s.val 2 s.sq s.lift s.lift_projection =
+      shiftClass G s.val 2 s.sq g hg :=
+  shiftClass_lift_independent G s.val 2 s.sq s.lift g s.lift_projection hg
 
 /-- Lift-independent characterization of vanishing for an arbitrary lift. -/
 theorem reflectionShiftVanishes_iff_lift
     (G : PlaneGroup) (s : ReversingPoint G)
-    (g : G.carrier) (hg : pointProjection G.carrier g = s.1) :
-    reflectionShiftVanishes G s ↔ shiftClass G s.1 2 s.sq g hg = 0 := by
+    (g : G.carrier) (hg : pointProjection G.carrier g = s.val) :
+    reflectionShiftVanishes G s ↔ shiftClass G s.val 2 s.sq g hg = 0 := by
   unfold reflectionShiftVanishes
   rw [reflectionShiftClass_lift_independent G s g hg]
 
@@ -88,7 +88,7 @@ groups. -/
 @[simp]
 theorem reversingPointEquiv_coe (e : TranslationPreservingIso G H)
     (s : ReversingPoint G) :
-    (e.reversingPointEquiv s).1 = e.pointGroupEquiv s.1 :=
+    (e.reversingPointEquiv s).val = e.pointGroupEquiv s.val :=
   rfl
 
 /-- Vanishing of the intrinsic order-two reflection shift is preserved and reflected by a
@@ -98,18 +98,18 @@ theorem reflectionShiftVanishes_iff (e : TranslationPreservingIso G H)
     reflectionShiftVanishes G s ↔
       reflectionShiftVanishes H (e.reversingPointEquiv s) := by
   have hmap : pointProjection H.carrier (e.toMulEquiv s.lift) =
-      (e.reversingPointEquiv s).1 := by
-    simpa using mappedLiftProjection e s.1 s.lift s.lift_projection
+      (e.reversingPointEquiv s).val := by
+    simpa using mappedLiftProjection e s.val s.lift s.lift_projection
   rw [reflectionShiftVanishes_iff_lift G s s.lift s.lift_projection,
     reflectionShiftVanishes_iff_lift H (e.reversingPointEquiv s)
       (e.toMulEquiv s.lift) hmap]
   simp only [reversingPointEquiv_coe]
-  have hind := shiftClass_lift_independent H (e.pointGroupEquiv s.1) 2
-    (transportedPointPowerProof e s.1 2 s.sq)
+  have hind := shiftClass_lift_independent H (e.pointGroupEquiv s.val) 2
+    (transportedPointPowerProof e s.val 2 s.sq)
     (e.toMulEquiv s.lift) (e.toMulEquiv s.lift)
-    (mappedLiftProjection e s.1 s.lift s.lift_projection) hmap
+    (mappedLiftProjection e s.val s.lift s.lift_projection) hmap
   rw [← hind]
-  exact shiftClass_eq_zero_iff_map e s.1 2 s.sq s.lift s.lift_projection
+  exact shiftClass_eq_zero_iff_map e s.val 2 s.sq s.lift s.lift_projection
 
 end TranslationPreservingIso
 
@@ -159,11 +159,11 @@ orientation-preserving action. -/
 theorem indexedReversingPoint_surjective (d : DihedralGenerators G) :
     Function.Surjective d.indexedReversingPoint := by
   intro s
-  obtain ⟨q, hq⟩ := pointDihedralHom_surjective d s.1
+  obtain ⟨q, hq⟩ := pointDihedralHom_surjective d s.val
   cases q with
   | r i =>
       exfalso
-      apply s.2
+      apply s.property
       rw [← hq]
       exact pointRotationHom_mem_orientationPreserving d (Multiplicative.ofAdd i)
   | sr i =>
@@ -185,7 +185,7 @@ theorem reversingPointEquiv_apply (d : DihedralGenerators G)
 @[simp]
 theorem reversingPointEquiv_coe (d : DihedralGenerators G)
     (i : ZMod d.order.toNat) :
-    (d.reversingPointEquiv i).1 = pointDihedralHom d (.sr i) :=
+    (d.reversingPointEquiv i).val = pointDihedralHom d (.sr i) :=
   rfl
 
 /-- Reflection coordinates whose intrinsic order-two shift vanishes. -/
@@ -195,7 +195,7 @@ abbrev VanishingReversingPointIndex (d : DihedralGenerators G) :=
 instance vanishingReversingPointIndexFinite (d : DihedralGenerators G) :
     Finite d.VanishingReversingPointIndex :=
   Finite.of_injective
-    (fun i => d.indexedReversingPoint i.1)
+    (fun i => d.indexedReversingPoint i.val)
     (fun _ _ hij => Subtype.ext (d.indexedReversingPoint_injective hij))
 
 /-- Restricting the `ZMod` coordinate equivalence identifies the finite vanishing predicates. -/

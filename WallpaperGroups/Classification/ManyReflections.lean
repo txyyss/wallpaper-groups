@@ -75,16 +75,16 @@ theorem sameFormLatticeEquiv_rotation
     (NH : DihedralLatticeNormalForm H dH)
     (hform : NG.form = NH.form)
     (t : G.translationLattice.carrier) :
-    sameFormLatticeEquiv NG NH (G.latticeAction dG.rotation.1 t) =
-      H.latticeAction dH.rotation.1 (sameFormLatticeEquiv NG NH t) := by
+    sameFormLatticeEquiv NG NH (G.latticeAction dG.rotation.val t) =
+      H.latticeAction dH.rotation.val (sameFormLatticeEquiv NG NH t) := by
   apply basisLinearEquiv_intertwine NG.basis NH.basis
   calc
     LinearMap.toMatrix NG.basis NG.basis
-        (G.latticeAction dG.rotation.1).toLinearMap = NG.form.rotationMatrix :=
+        (G.latticeAction dG.rotation.val).toLinearMap = NG.form.rotationMatrix :=
       NG.rotation_matrix_eq
     _ = NH.form.rotationMatrix := congrArg DihedralLatticeForm.rotationMatrix hform
     _ = LinearMap.toMatrix NH.basis NH.basis
-        (H.latticeAction dH.rotation.1).toLinearMap := NH.rotation_matrix_eq.symm
+        (H.latticeAction dH.rotation.val).toLinearMap := NH.rotation_matrix_eq.symm
 
 /-- The coordinate-preserving lattice equivalence intertwines the first adjacent reflections. -/
 theorem sameFormLatticeEquiv_firstReflection
@@ -130,10 +130,10 @@ theorem sameFormTranslationEquiv_rotation
     (hform : NG.form = NH.form)
     (t : translationVectors G.carrier) :
     sameFormTranslationEquiv NG NH
-        (pointAction G.carrier dG.rotation.1 t) =
-      pointAction H.carrier dH.rotation.1 (sameFormTranslationEquiv NG NH t) :=
+        (pointAction G.carrier dG.rotation.val t) =
+      pointAction H.carrier dH.rotation.val (sameFormTranslationEquiv NG NH t) :=
   translationVectorEquivOfLatticeEquiv_intertwine G H
-    (sameFormLatticeEquiv NG NH) dG.rotation.1 dH.rotation.1
+    (sameFormLatticeEquiv NG NH) dG.rotation.val dH.rotation.val
     (sameFormLatticeEquiv_rotation NG NH hform) t
 
 /-- Translation-vector form of first-reflection equivariance. -/

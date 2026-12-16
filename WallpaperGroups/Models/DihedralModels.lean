@@ -1694,9 +1694,9 @@ reversing cosets. -/
     norm_num at hpos
   rotation_generates := by
     intro r
-    have hrange : (r.1 : Plane ≃ₗᵢ[ℝ] Plane) ∈ D.linearRep.range := by
+    have hrange : (r.val : Plane ≃ₗᵢ[ℝ] Plane) ∈ D.linearRep.range := by
       rw [← finiteCosetPlaneGroup_pointGroup D]
-      exact r.1.property
+      exact r.val.property
     obtain ⟨p, hp⟩ := hrange
     cases p with
     | r i =>
@@ -1704,20 +1704,20 @@ reversing cosets. -/
         rw [Subgroup.mem_zpowers_iff]
         refine ⟨k, ?_⟩
         apply Subtype.ext
-        change (finiteCosetPointElement D (.r 1)) ^ k = r.1
+        change (finiteCosetPointElement D (.r 1)) ^ k = r.val
         calc
           (finiteCosetPointElement D (.r 1)) ^ k =
               finiteCosetPointElement D (.r (k : ZMod q)) := by
             apply Subtype.ext
             change D.linearRep (.r 1) ^ k = D.linearRep (.r (k : ZMod q))
             rw [← map_zpow, DihedralGroup.r_one_zpow]
-          _ = r.1 := by
+          _ = r.val := by
             apply Subtype.ext
             exact hp
     | sr i =>
         have hpos := orientationPreserving_det_pos (finiteCosetPlaneGroup D) r
         have hdet : LinearMap.det
-            (((r.1 : pointGroup (finiteCosetPlaneGroup D).carrier) :
+            (((r.val : pointGroup (finiteCosetPlaneGroup D).carrier) :
               Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv : Plane →ₗ[ℝ] Plane) = -1 := by
           rw [← hp]
           exact hsdet i
@@ -1765,7 +1765,7 @@ theorem finiteCosetDihedralGenerators_rotation {q : ℕ} [NeZero q]
     (hsdet : ∀ i : ZMod q,
       LinearMap.det
           ((D.linearRep (.sr i)).toLinearEquiv : Plane →ₗ[ℝ] Plane) = -1) :
-    (finiteCosetDihedralGenerators D order horder hrdet hsdet).rotation.1 =
+    (finiteCosetDihedralGenerators D order horder hrdet hsdet).rotation.val =
       finiteCosetPointElement D (.r 1) :=
   rfl
 
@@ -1813,7 +1813,7 @@ theorem finiteCosetDihedralGenerators_rotation_action_coe {q : ℕ} [NeZero q]
           ((D.linearRep (.sr i)).toLinearEquiv : Plane →ₗ[ℝ] Plane) = -1)
     (t : (finiteCosetPlaneGroup D).translationLattice.carrier) :
     ((finiteCosetPlaneGroup D).latticeAction
-        (finiteCosetDihedralGenerators D order horder hrdet hsdet).rotation.1 t : Plane) =
+        (finiteCosetDihedralGenerators D order horder hrdet hsdet).rotation.val t : Plane) =
       D.linearRep (.r 1) (t : Plane) := by
   rw [finiteCosetDihedralGenerators_rotation,
     PlaneGroup.latticeAction_coe, finiteCosetPointElement_coe]

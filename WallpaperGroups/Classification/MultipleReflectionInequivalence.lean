@@ -27,12 +27,12 @@ noncomputable section
 /-- A reversing point with an involutive affine lift has vanishing intrinsic reflection shift. -/
 theorem reflectionShiftVanishes_of_lift_sq_one
     (G : PlaneGroup) (s : ReversingPoint G)
-    (g : G.carrier) (hg : pointProjection G.carrier g = s.1)
+    (g : G.carrier) (hg : pointProjection G.carrier g = s.val)
     (hg2 : g ^ 2 = 1) :
     reflectionShiftVanishes G s := by
   rw [reflectionShiftVanishes_iff_lift G s g hg]
   rw [shiftClass_eq_zero_iff]
-  have hzero : liftPowerFixedTranslation G s.1 2 s.sq g hg = 0 := by
+  have hzero : liftPowerFixedTranslation G s.val 2 s.sq g hg = 0 := by
     apply Subtype.ext
     apply Subtype.ext
     change translationPart ((g : EuclideanMotion Plane) ^ 2) = 0
@@ -53,13 +53,13 @@ theorem finiteCoset_zeroSrShift_indexedReversingPoint_vanishes
     reflectionShiftVanishes (finiteCosetPlaneGroup D)
       (d.indexedReversingPoint i) := by
   let s := d.indexedReversingPoint i
-  have hrange : (s.1 : Plane ≃ₗᵢ[ℝ] Plane) ∈ D.linearRep.range := by
+  have hrange : (s.val : Plane ≃ₗᵢ[ℝ] Plane) ∈ D.linearRep.range := by
     rw [← finiteCosetPlaneGroup_pointGroup D]
-    exact s.1.property
+    exact s.val.property
   obtain ⟨p, hp⟩ := hrange
   cases p with
   | r j =>
-      have heq : finiteCosetPointElement D (.r j) = s.1 := by
+      have heq : finiteCosetPointElement D (.r j) = s.val := by
         apply Subtype.ext
         exact hp
       have hpos : finiteCosetPointElement D (.r j) ∈
@@ -68,13 +68,13 @@ theorem finiteCoset_zeroSrShift_indexedReversingPoint_vanishes
           (finiteCosetPointElement D (.r j)) : ℝˣ) : ℝ)
         rw [pointGroupDet_apply, finiteCosetPointElement_coe, hrdet j]
         norm_num
-      exact (s.2 (heq ▸ hpos)).elim
+      exact (s.property (heq ▸ hpos)).elim
   | sr j =>
-      have heq : finiteCosetPointElement D (.sr j) = s.1 := by
+      have heq : finiteCosetPointElement D (.sr j) = s.val := by
         apply Subtype.ext
         exact hp
       let g := finiteCosetLift D (.sr j)
-      have hg : pointProjection (finiteCosetPlaneGroup D).carrier g = s.1 :=
+      have hg : pointProjection (finiteCosetPlaneGroup D).carrier g = s.val :=
         (finiteCosetLift_projection D (.sr j)).trans heq
       apply reflectionShiftVanishes_of_lift_sq_one
         (finiteCosetPlaneGroup D) s g hg
@@ -96,13 +96,13 @@ open TwoReflectionExtensionData
 /-- The zero finite reflection coordinate is the selected first reflection. -/
 @[simp]
 theorem indexedReversingPoint_zero_coe (d : DihedralGenerators G) :
-    (d.indexedReversingPoint 0).1 = d.reflection := by
+    (d.indexedReversingPoint 0).val = d.reflection := by
   simp [indexedReversingPoint]
 
 /-- The one finite reflection coordinate is the selected adjacent second reflection. -/
 @[simp]
 theorem indexedReversingPoint_one_coe (d : DihedralGenerators G) :
-    (d.indexedReversingPoint 1).1 = d.secondReflection := by
+    (d.indexedReversingPoint 1).val = d.secondReflection := by
   let _ : NeZero d.order.toNat := ⟨by cases d.order <;> decide⟩
   let _ : Fact (1 < d.order.toNat) := ⟨by cases d.order <;> decide⟩
   have hval : (1 : ZMod d.order.toNat).val = 1 := by
@@ -120,7 +120,7 @@ theorem vanishingReversingPointCount_eq_orderToNat
     vanishingReversingPointCount G = d.order.toNat := by
   rw [d.vanishingReversingPointCount_eq_index_natCard]
   let e : d.VanishingReversingPointIndex ≃ ZMod d.order.toNat :=
-    { toFun := fun i => i.1
+    { toFun := fun i => i.val
       invFun := fun i => ⟨i, hvanish i⟩
       left_inv := fun _ => Subtype.ext rfl
       right_inv := fun _ => rfl }
@@ -175,7 +175,7 @@ theorem indexedReversingPoint_sub_two_vanishes_iff
   let _ : Fact (1 < d.order.toNat) := ⟨by cases d.order <;> decide⟩
   have hval : (1 : ZMod d.order.toNat).val = 1 := by
     rw [ZMod.val_one]
-  have hrword : pointDihedralHom d (.r 1) = d.rotation.1 := by
+  have hrword : pointDihedralHom d (.r 1) = d.rotation.val := by
     rw [pointDihedralHom_r, pointRotationHom_eq_pow_val, hval, pow_one]
   let e := TranslationPreservingIso.inner G c.rotationLift
   have hmap : e.reversingPointEquiv (d.indexedReversingPoint i) =

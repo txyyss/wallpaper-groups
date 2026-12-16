@@ -67,7 +67,7 @@ noncomputable def choose (G : PlaneGroup) (d : DihedralGenerators G) :
 /-- The product lift projects to the selected positive point generator. -/
 @[simp]
 theorem rotationLift_projection (c : TwoReflectionExtensionData G d) :
-    pointProjection G.carrier c.rotationLift = d.rotation.1 := by
+    pointProjection G.carrier c.rotationLift = d.rotation.val := by
   rw [rotationLift, map_mul, c.first_projection, c.second_projection,
     d.reflection_mul_secondReflection]
 
@@ -79,7 +79,7 @@ theorem rotationLift_pow_order (c : TwoReflectionExtensionData G d) :
   apply orientationPreserving_lift_pow_eq_one G d.rotation d.rotation_ne_one
       c.rotationLift c.rotationLift_projection d.order.toNat
   rw [← d.rotation_order]
-  exact pow_orderOf_eq_one d.rotation.1
+  exact pow_orderOf_eq_one d.rotation.val
 
 /-- Powers of the rotation lift, indexed without a choice of integer representative. -/
 def rotationLiftHom (c : TwoReflectionExtensionData G d) :
@@ -89,9 +89,9 @@ def rotationLiftHom (c : TwoReflectionExtensionData G d) :
 /-- Powers of the selected point rotation. -/
 def pointRotationHom (d : DihedralGenerators G) :
     Multiplicative (ZMod d.order.toNat) →* pointGroup G.carrier :=
-  zmodPowerHom d.order.toNat d.rotation.1 (by
+  zmodPowerHom d.order.toNat d.rotation.val (by
     rw [← d.rotation_order]
-    exact pow_orderOf_eq_one d.rotation.1)
+    exact pow_orderOf_eq_one d.rotation.val)
 
 /-- Projection commutes with the finite cyclic rotation coordinates. -/
 @[simp]
@@ -191,8 +191,8 @@ reflection the new adjacent reflection. -/
 theorem rotateReflection_one_secondReflection_eq_reflection
     (d : DihedralGenerators G) (horder : d.order = .two) :
     (d.rotateReflection 1).secondReflection = d.reflection := by
-  have hrotation_sq : d.rotation.1 ^ 2 = 1 := by
-    have h := pow_orderOf_eq_one d.rotation.1
+  have hrotation_sq : d.rotation.val ^ 2 = 1 := by
+    have h := pow_orderOf_eq_one d.rotation.val
     rw [d.rotation_order, horder] at h
     simpa [DihedralRotationOrder.toNat] using h
   rw [DihedralGenerators.secondReflection,
@@ -200,8 +200,8 @@ theorem rotateReflection_one_secondReflection_eq_reflection
     DihedralGenerators.rotateReflection_rotation]
   simp only [pow_one]
   calc
-    (d.reflection * d.rotation.1) * d.rotation.1 =
-        d.reflection * (d.rotation.1 ^ 2) := by rw [pow_two, mul_assoc]
+    (d.reflection * d.rotation.val) * d.rotation.val =
+        d.reflection * (d.rotation.val ^ 2) := by rw [pow_two, mul_assoc]
     _ = d.reflection := by rw [hrotation_sq, mul_one]
 
 /-- For rotation order two, swap the two adjacent affine reflection lifts by rotating the
@@ -402,14 +402,14 @@ theorem pointDihedralHom_surjective (d : DihedralGenerators G) :
   rcases d.point_two_coset_normal_form q with
     ⟨r, ⟨a, ha⟩, rfl⟩ | ⟨r, ⟨a, ha⟩, rfl⟩
   · refine ⟨DihedralGroup.r (a : ZMod d.order.toNat), ?_⟩
-    change pointRotationHom d (Multiplicative.ofAdd (a : ZMod d.order.toNat)) = r.1
+    change pointRotationHom d (Multiplicative.ofAdd (a : ZMod d.order.toNat)) = r.val
     unfold pointRotationHom
     rw [zmodPowerHom_ofAdd_intCast]
     exact congrArg Subtype.val ha
   · refine ⟨DihedralGroup.sr (a : ZMod d.order.toNat), ?_⟩
     change d.reflection *
       pointRotationHom d (Multiplicative.ofAdd (a : ZMod d.order.toNat)) =
-        d.reflection * r.1
+        d.reflection * r.val
     unfold pointRotationHom
     rw [zmodPowerHom_ofAdd_intCast]
     exact congrArg (d.reflection * ·) (congrArg Subtype.val ha)
@@ -524,7 +524,7 @@ theorem normalizedLift_one (c : TwoReflectionExtensionData G d) :
 /-- The canonical word section as reusable `DihedralExtensionData`. -/
 noncomputable def toDihedralExtensionData (c : TwoReflectionExtensionData G d) :
     DihedralExtensionData G where
-  rotationGenerator := d.rotation.1
+  rotationGenerator := d.rotation.val
   rotationGenerator_ne_one := by
     intro h
     apply d.rotation_ne_one
@@ -540,12 +540,12 @@ noncomputable def toDihedralExtensionData (c : TwoReflectionExtensionData G d) :
   reflection_sq := d.reflection_sq
   reflection_conjugates := by
     intro r
-    have hr : r.1 ∈ orientationPreservingPointGroup G := by
+    have hr : r.val ∈ orientationPreservingPointGroup G := by
       obtain ⟨a, ha⟩ := r.property
       rw [← ha]
       exact (d.rotation ^ a).property
     exact pointGroup_reversing_conjugates_to_inverse G d.reflection
-      d.reflection_reversing ⟨r.1, hr⟩
+      d.reflection_reversing ⟨r.val, hr⟩
   point_normal_form := by
     intro q
     rcases d.point_two_coset_normal_form q with
@@ -555,7 +555,7 @@ noncomputable def toDihedralExtensionData (c : TwoReflectionExtensionData G d) :
       exact ⟨a, congrArg Subtype.val ha⟩
     · right
       obtain ⟨a, ha⟩ := hr
-      exact ⟨⟨r.1, ⟨a, congrArg Subtype.val ha⟩⟩, rfl⟩
+      exact ⟨⟨r.val, ⟨a, congrArg Subtype.val ha⟩⟩, rfl⟩
   lift := c.normalizedLift
   lift_projection := c.normalizedLift_projection
   lift_one := c.normalizedLift_one
@@ -646,7 +646,7 @@ noncomputable def decodeEquiv (c : TwoReflectionExtensionData G d) :
 It is determined by the two reflection-square shifts. -/
 def basicCrossShift (c : TwoReflectionExtensionData G d) :
     translationVectors G.carrier :=
-  pointAction G.carrier d.rotation.1 (c.firstSquareShift + c.secondSquareShift)
+  pointAction G.carrier d.rotation.val (c.firstSquareShift + c.secondSquareShift)
 
 /-- The elementary four-factor relation is exactly the sum of the two reflection squares. -/
 theorem first_rotation_commutator (c : TwoReflectionExtensionData G d) :
@@ -702,7 +702,7 @@ theorem rotationLift_pow_mul_translation (c : TwoReflectionExtensionData G d)
     (k : ℕ) (t : translationVectors G.carrier) :
     c.rotationLift ^ k * translationElement G.carrier t =
       translationElement G.carrier
-          (pointAction G.carrier (d.rotation.1 ^ k) t) * c.rotationLift ^ k := by
+          (pointAction G.carrier (d.rotation.val ^ k) t) * c.rotationLift ^ k := by
   calc
     c.rotationLift ^ k * translationElement G.carrier t =
         (c.rotationLift ^ k * translationElement G.carrier t *
@@ -713,13 +713,13 @@ theorem rotationLift_pow_mul_translation (c : TwoReflectionExtensionData G d)
           c.rotationLift ^ k := by
       rw [conjugate_translationElement]
     _ = translationElement G.carrier
-          (pointAction G.carrier (d.rotation.1 ^ k) t) * c.rotationLift ^ k := by
+          (pointAction G.carrier (d.rotation.val ^ k) t) * c.rotationLift ^ k := by
       rw [map_pow, c.rotationLift_projection]
 
 /-- Recursively accumulated cross shift for the word `R^k * S`. -/
 def crossShiftNat (c : TwoReflectionExtensionData G d) : ℕ → translationVectors G.carrier
   | 0 => 0
-  | k + 1 => pointAction G.carrier (d.rotation.1 ^ k) c.basicCrossShift +
+  | k + 1 => pointAction G.carrier (d.rotation.val ^ k) c.basicCrossShift +
       c.crossShiftNat k
 
 /-- Natural powers obey the canonical reflection-commutation rule. -/
@@ -750,14 +750,14 @@ theorem rotationLift_pow_mul_firstLift (c : TwoReflectionExtensionData G d) (k :
               translationElement G.carrier c.basicCrossShift) *
                 c.firstLift * c.rotationLift⁻¹ := by group
         _ = (translationElement G.carrier
-              (pointAction G.carrier (d.rotation.1 ^ k) c.basicCrossShift) *
+              (pointAction G.carrier (d.rotation.val ^ k) c.basicCrossShift) *
                 c.rotationLift ^ k) * c.firstLift * c.rotationLift⁻¹ := by
           rw [c.rotationLift_pow_mul_translation]
         _ = translationElement G.carrier
-              (pointAction G.carrier (d.rotation.1 ^ k) c.basicCrossShift) *
+              (pointAction G.carrier (d.rotation.val ^ k) c.basicCrossShift) *
                 (c.rotationLift ^ k * c.firstLift) * c.rotationLift⁻¹ := by group
         _ = translationElement G.carrier
-              (pointAction G.carrier (d.rotation.1 ^ k) c.basicCrossShift) *
+              (pointAction G.carrier (d.rotation.val ^ k) c.basicCrossShift) *
                 (translationElement G.carrier (c.crossShiftNat k) *
                   c.firstLift * (c.rotationLift ^ k)⁻¹) *
                     c.rotationLift⁻¹ := by rw [ih]
@@ -997,7 +997,7 @@ theorem decode_mul (c : TwoReflectionExtensionData G d)
 /-- The point-rotation coordinate is the least-natural-residue power of the selected generator. -/
 theorem pointRotationHom_eq_pow_val (d : DihedralGenerators G)
     (i : ZMod d.order.toNat) :
-    pointRotationHom d (Multiplicative.ofAdd i) = d.rotation.1 ^ i.val := by
+    pointRotationHom d (Multiplicative.ofAdd i) = d.rotation.val ^ i.val := by
   have hn : d.order.toNat ≠ 0 := by cases d.order <;> decide
   let : NeZero d.order.toNat := ⟨hn⟩
   conv_lhs => rw [← ZMod.natCast_zmod_val i]
@@ -1027,7 +1027,7 @@ theorem dihedralPointWord_cast
 /-- The canonical point homomorphism is evaluation of the corresponding abstract point word. -/
 theorem pointDihedralHom_eq_dihedralPointWord
     (d : DihedralGenerators G) (q : DihedralGroup d.order.toNat) :
-    pointDihedralHom d q = dihedralPointWord d.rotation.1 d.reflection q := by
+    pointDihedralHom d q = dihedralPointWord d.rotation.val d.reflection q := by
   cases q with
   | r i =>
       rw [pointDihedralHom_r, pointRotationHom_eq_pow_val]
@@ -1098,8 +1098,8 @@ theorem basicCrossShift_natural
     (cG : TwoReflectionExtensionData G dG) (cH : TwoReflectionExtensionData H dH)
     (eT : translationVectors G.carrier ≃+ translationVectors H.carrier)
     (hrotation : ∀ t : translationVectors G.carrier,
-      eT (pointAction G.carrier dG.rotation.1 t) =
-        pointAction H.carrier dH.rotation.1 (eT t))
+      eT (pointAction G.carrier dG.rotation.val t) =
+        pointAction H.carrier dH.rotation.val (eT t))
     (hfirst : eT cG.firstSquareShift = cH.firstSquareShift)
     (hsecond : eT cG.secondSquareShift = cH.secondSquareShift) :
     eT cG.basicCrossShift = cH.basicCrossShift := by
@@ -1112,8 +1112,8 @@ theorem crossShiftNat_natural
     (cG : TwoReflectionExtensionData G dG) (cH : TwoReflectionExtensionData H dH)
     (eT : translationVectors G.carrier ≃+ translationVectors H.carrier)
     (hrotation : ∀ t : translationVectors G.carrier,
-      eT (pointAction G.carrier dG.rotation.1 t) =
-        pointAction H.carrier dH.rotation.1 (eT t))
+      eT (pointAction G.carrier dG.rotation.val t) =
+        pointAction H.carrier dH.rotation.val (eT t))
     (hfirst : eT cG.firstSquareShift = cH.firstSquareShift)
     (hsecond : eT cG.secondSquareShift = cH.secondSquareShift)
     (k : ℕ) :
@@ -1122,7 +1122,7 @@ theorem crossShiftNat_natural
   | zero => simp [crossShiftNat]
   | succ k ih =>
       rw [crossShiftNat, crossShiftNat, map_add]
-      rw [pointAction_pow_intertwining eT dG.rotation.1 dH.rotation.1
+      rw [pointAction_pow_intertwining eT dG.rotation.val dH.rotation.val
         hrotation k cG.basicCrossShift]
       rw [basicCrossShift_natural cG cH eT hrotation hfirst hsecond, ih]
 
@@ -1134,8 +1134,8 @@ theorem wordFactor_natural
     (eT : translationVectors G.carrier ≃+ translationVectors H.carrier)
     (horder : dG.order.toNat = dH.order.toNat)
     (hrotation : ∀ t : translationVectors G.carrier,
-      eT (pointAction G.carrier dG.rotation.1 t) =
-        pointAction H.carrier dH.rotation.1 (eT t))
+      eT (pointAction G.carrier dG.rotation.val t) =
+        pointAction H.carrier dH.rotation.val (eT t))
     (hreflection : ∀ t : translationVectors G.carrier,
       eT (pointAction G.carrier dG.reflection t) =
         pointAction H.carrier dH.reflection (eT t))
@@ -1192,8 +1192,8 @@ theorem pointDihedralAction_natural
     (eT : translationVectors G.carrier ≃+ translationVectors H.carrier)
     (horder : dG.order.toNat = dH.order.toNat)
     (hrotation : ∀ t : translationVectors G.carrier,
-      eT (pointAction G.carrier dG.rotation.1 t) =
-        pointAction H.carrier dH.rotation.1 (eT t))
+      eT (pointAction G.carrier dG.rotation.val t) =
+        pointAction H.carrier dH.rotation.val (eT t))
     (hreflection : ∀ t : translationVectors G.carrier,
       eT (pointAction G.carrier dG.reflection t) =
         pointAction H.carrier dH.reflection (eT t))
@@ -1207,16 +1207,16 @@ theorem pointDihedralAction_natural
   rw [dihedralPointWord_cast]
   cases q with
   | r i =>
-      exact pointAction_pow_intertwining eT dG.rotation.1 dH.rotation.1
+      exact pointAction_pow_intertwining eT dG.rotation.val dH.rotation.val
         hrotation i.val t
   | sr i =>
       change eT
-          (pointAction G.carrier (dG.reflection * dG.rotation.1 ^ i.val) t) =
-        pointAction H.carrier (dH.reflection * dH.rotation.1 ^ i.val) (eT t)
+          (pointAction G.carrier (dG.reflection * dG.rotation.val ^ i.val) t) =
+        pointAction H.carrier (dH.reflection * dH.rotation.val ^ i.val) (eT t)
       rw [pointAction_mul, pointAction_mul]
       rw [hreflection]
       exact congrArg (pointAction H.carrier _) <|
-        pointAction_pow_intertwining eT dG.rotation.1 dH.rotation.1
+        pointAction_pow_intertwining eT dG.rotation.val dH.rotation.val
           hrotation i.val t
 
 /-- Equality of the translation action and the two exact adjacent-reflection square shifts
@@ -1228,8 +1228,8 @@ noncomputable def twoReflectionExtensionIsoExact
     (eT : translationVectors G.carrier ≃+ translationVectors H.carrier)
     (horder : dG.order.toNat = dH.order.toNat)
     (hrotation : ∀ t : translationVectors G.carrier,
-      eT (pointAction G.carrier dG.rotation.1 t) =
-        pointAction H.carrier dH.rotation.1 (eT t))
+      eT (pointAction G.carrier dG.rotation.val t) =
+        pointAction H.carrier dH.rotation.val (eT t))
     (hreflection : ∀ t : translationVectors G.carrier,
       eT (pointAction G.carrier dG.reflection t) =
         pointAction H.carrier dH.reflection (eT t))
@@ -1356,8 +1356,8 @@ theorem secondReflectionAction_natural
     {G H : PlaneGroup} (dG : DihedralGenerators G) (dH : DihedralGenerators H)
     (eT : translationVectors G.carrier ≃+ translationVectors H.carrier)
     (hrotation : ∀ t : translationVectors G.carrier,
-      eT (pointAction G.carrier dG.rotation.1 t) =
-        pointAction H.carrier dH.rotation.1 (eT t))
+      eT (pointAction G.carrier dG.rotation.val t) =
+        pointAction H.carrier dH.rotation.val (eT t))
     (hreflection : ∀ t : translationVectors G.carrier,
       eT (pointAction G.carrier dG.reflection t) =
         pointAction H.carrier dH.reflection (eT t))
@@ -1377,8 +1377,8 @@ noncomputable def twoReflectionExtensionIsoOfShiftClasses
     (eT : translationVectors G.carrier ≃+ translationVectors H.carrier)
     (horder : dG.order.toNat = dH.order.toNat)
     (hrotation : ∀ t : translationVectors G.carrier,
-      eT (pointAction G.carrier dG.rotation.1 t) =
-        pointAction H.carrier dH.rotation.1 (eT t))
+      eT (pointAction G.carrier dG.rotation.val t) =
+        pointAction H.carrier dH.rotation.val (eT t))
     (hreflection : ∀ t : translationVectors G.carrier,
       eT (pointAction G.carrier dG.reflection t) =
         pointAction H.carrier dH.reflection (eT t))

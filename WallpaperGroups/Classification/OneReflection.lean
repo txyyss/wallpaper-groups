@@ -155,7 +155,7 @@ theorem pmReflection_cases (q : pointGroup pmModel.carrier) :
   have hq : (q : Plane ≃ₗᵢ[ℝ] Plane) ∈ Subgroup.zpowers axisReflection := by
     rw [← pmModel_pointGroup]
     exact q.property
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one axisReflection q.1
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one axisReflection q.val
       axisReflection_pow_two hq with h | h
   · left; exact Subtype.ext h
   · right; exact Subtype.ext h
@@ -165,7 +165,7 @@ theorem cmReflection_cases (q : pointGroup cmModel.carrier) :
   have hq : (q : Plane ≃ₗᵢ[ℝ] Plane) ∈ Subgroup.zpowers axisReflection := by
     rw [← cmModel_pointGroup]
     exact q.property
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one axisReflection q.1
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one axisReflection q.val
       axisReflection_pow_two hq with h | h
   · left; exact Subtype.ext h
   · right; exact Subtype.ext h
@@ -175,7 +175,7 @@ theorem pgReflection_cases (q : pointGroup pgModel.carrier) :
   have hq : (q : Plane ≃ₗᵢ[ℝ] Plane) ∈ Subgroup.zpowers axisReflection := by
     rw [← pgModel_pointGroup]
     exact q.property
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one axisReflection q.1
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one axisReflection q.val
       axisReflection_pow_two hq with h | h
   · left; exact Subtype.ext h
   · right; exact Subtype.ext h
@@ -192,32 +192,32 @@ lemma modelReflection_reversing
 theorem pmModel_hasOneReflection : PointGroupHasOneReflection pmModel := by
   refine ⟨pmReflection, modelReflection_reversing pmModel pmReflection rfl, ?_⟩
   intro r
-  rcases pmReflection_cases r.1 with h | h
+  rcases pmReflection_cases r.val with h | h
   · exact Subtype.ext h
   · exfalso
-    have hr : (r.1 : Plane ≃ₗᵢ[ℝ] Plane) = axisReflection := by
+    have hr : (r.val : Plane ≃ₗᵢ[ℝ] Plane) = axisReflection := by
       simpa [pmReflection] using congrArg Subtype.val h
-    exact modelReflection_reversing pmModel r.1 hr r.2
+    exact modelReflection_reversing pmModel r.val hr r.property
 
 theorem cmModel_hasOneReflection : PointGroupHasOneReflection cmModel := by
   refine ⟨cmReflection, modelReflection_reversing cmModel cmReflection rfl, ?_⟩
   intro r
-  rcases cmReflection_cases r.1 with h | h
+  rcases cmReflection_cases r.val with h | h
   · exact Subtype.ext h
   · exfalso
-    have hr : (r.1 : Plane ≃ₗᵢ[ℝ] Plane) = axisReflection := by
+    have hr : (r.val : Plane ≃ₗᵢ[ℝ] Plane) = axisReflection := by
       simpa [cmReflection] using congrArg Subtype.val h
-    exact modelReflection_reversing cmModel r.1 hr r.2
+    exact modelReflection_reversing cmModel r.val hr r.property
 
 theorem pgModel_hasOneReflection : PointGroupHasOneReflection pgModel := by
   refine ⟨pgReflection, modelReflection_reversing pgModel pgReflection rfl, ?_⟩
   intro r
-  rcases pgReflection_cases r.1 with h | h
+  rcases pgReflection_cases r.val with h | h
   · exact Subtype.ext h
   · exfalso
-    have hr : (r.1 : Plane ≃ₗᵢ[ℝ] Plane) = axisReflection := by
+    have hr : (r.val : Plane ≃ₗᵢ[ℝ] Plane) = axisReflection := by
       simpa [pgReflection] using congrArg Subtype.val h
-    exact modelReflection_reversing pgModel r.1 hr r.2
+    exact modelReflection_reversing pgModel r.val hr r.property
 
 @[expose] def pmReflectionLift : pmModel.carrier :=
   ⟨shiftedReflectionLift axisReflection 0, by

@@ -173,7 +173,7 @@ theorem reframe_basis (L : RankTwoLattice E) (b : Module.Basis (Fin 2) ℤ L.car
     have h := L.basis_real_linearIndependent.map' e.toLinearMap (by simp)
     simpa only [Function.comp_def, Module.Basis.map_apply,
       LinearEquiv.submoduleMap_apply, LinearEquiv.restrictScalars_apply,
-      LinearEquiv.coe_coe] using h
+      LinearEquiv.coe_toLinearMap] using h
 
 /-- Transported basis vectors are the ambient images of the original basis vectors. -/
 @[simp]

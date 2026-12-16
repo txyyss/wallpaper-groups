@@ -472,7 +472,7 @@ lemma norm_coordinates (N : ReflectionLatticeNormalForm G s)
       | .centered => ![2 * N.basis.repr t 0 + N.basis.repr t 1, 0] := by
   ext i
   have hcoord := congrFun (N.action_coordinates t) i
-  simp only [map_add, Finsupp.coe_add, Pi.add_apply]
+  simp only [map_add, FunLike.coe_add, Pi.add_apply]
   rw [hcoord]
   cases hkind : N.kind <;> fin_cases i <;>
     simp [IntegralReflection.reflectionLatticeMatrix, Matrix.mulVec, dotProduct,

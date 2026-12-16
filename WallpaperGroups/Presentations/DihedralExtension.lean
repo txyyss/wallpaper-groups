@@ -48,12 +48,12 @@ structure DihedralExtensionData (G : PlaneGroup) where
   reflection_sq : reflectionGenerator ^ 2 = 1
   /-- Conjugation by the selected reflection inverts the complete rotation subgroup. -/
   reflection_conjugates : ∀ r : Subgroup.zpowers rotationGenerator,
-    reflectionGenerator * r.1 * reflectionGenerator⁻¹ = (r.1)⁻¹
+    reflectionGenerator * r.val * reflectionGenerator⁻¹ = (r.val)⁻¹
   /-- Every point element is a rotation or the selected reflection times a rotation. -/
   point_normal_form : ∀ q : pointGroup G.carrier,
     q ∈ Subgroup.zpowers rotationGenerator ∨
       ∃ r : Subgroup.zpowers rotationGenerator,
-        q = reflectionGenerator * r.1
+        q = reflectionGenerator * r.val
   /-- A selected affine lift of every point-group element. -/
   lift : pointGroup G.carrier → G.carrier
   /-- Every selected lift has the advertised point projection. -/

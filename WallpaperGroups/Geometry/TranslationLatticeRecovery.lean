@@ -111,7 +111,7 @@ theorem translationModule_discreteTopology
     apply translation_injective
     simpa only [toΓ, translationElement_coe] using
       congrArg (fun g : Γ => (g : EuclideanMotion Plane)) htu
-  apply continuous_subtype_val.discrete_of_tendsto_cofinite_cocompact
+  apply continuous_subtypeVal.discrete_of_tendsto_cofinite_cocompact
   rw [tendsto_cofinite_cocompact_iff]
   intro K hK
   let F : Set Γ :=

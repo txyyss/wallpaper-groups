@@ -49,7 +49,7 @@ theorem finite_inter_of_isBounded (L : RankTwoLattice Plane)
 
 /-- The closed fundamental parallelogram associated to the chosen lattice basis. -/
 @[expose] def compactParallelogram (L : RankTwoLattice Plane) : Set Plane :=
-  parallelepiped L.realBasis
+  parallelepiped ℝ L.realBasis
 
 /-- The closed fundamental parallelogram is compact. -/
 theorem isCompact_compactParallelogram (L : RankTwoLattice Plane) :
@@ -71,7 +71,7 @@ theorem exists_lattice_add_mem_compactParallelogram
       ZSpan.fract L.realBasis x ∈ ZSpan.fundamentalDomain L.realBasis :=
     ZSpan.fract_mem_fundamentalDomain L.realBasis x
   have hparallelepiped :
-      ZSpan.fract L.realBasis x ∈ parallelepiped L.realBasis :=
+      ZSpan.fract L.realBasis x ∈ parallelepiped ℝ L.realBasis :=
     ZSpan.fundamentalDomain_subset_parallelepiped L.realBasis hfract
   simpa [t, compactParallelogram, ZSpan.fract_apply, sub_eq_add_neg, add_comm] using
     hparallelepiped

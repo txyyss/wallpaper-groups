@@ -151,9 +151,9 @@ lemma negative_isometry_sq
 lemma orientationPreserving_det_pos (G : PlaneGroup)
     (h : orientationPreservingPointGroup G) :
     0 < LinearMap.det
-      ((h.1 : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv : Plane →ₗ[ℝ] Plane) := by
-  have hp : 0 < ((pointGroupDet G h.1 : ℝˣ) : ℝ) := by
-    simpa [orientationPreservingPointGroup] using h.2
+      ((h.val : Plane ≃ₗᵢ[ℝ] Plane).toLinearEquiv : Plane →ₗ[ℝ] Plane) := by
+  have hp : 0 < ((pointGroupDet G h.val : ℝˣ) : ℝ) := by
+    simpa [orientationPreservingPointGroup] using h.property
   simpa only [pointGroupDet_apply] using hp
 
 /-- A positive-determinant plane isometry is determined by one nonzero vector. -/
@@ -180,13 +180,13 @@ lemma positive_isometry_det_eq_one
 /-- The complex rotation parameter obtained from a fixed oriented unit vector. -/
 def rotationParameter (G : PlaneGroup) : orientationPreservingPointGroup G →* ℂ where
   toFun h := planeOrientation.kahler (Plane.canonicalRealBasis 0)
-    ((h.1 : Plane ≃ₗᵢ[ℝ] Plane) (Plane.canonicalRealBasis 0))
+    ((h.val : Plane ≃ₗᵢ[ℝ] Plane) (Plane.canonicalRealBasis 0))
   map_one' := by
     simp
   map_mul' h k := by
     let a : Plane := Plane.canonicalRealBasis 0
-    let fh : Plane ≃ₗᵢ[ℝ] Plane := (h.1 : Plane ≃ₗᵢ[ℝ] Plane)
-    let fk : Plane ≃ₗᵢ[ℝ] Plane := (k.1 : Plane ≃ₗᵢ[ℝ] Plane)
+    let fh : Plane ≃ₗᵢ[ℝ] Plane := (h.val : Plane ≃ₗᵢ[ℝ] Plane)
+    let fk : Plane ≃ₗᵢ[ℝ] Plane := (k.val : Plane ≃ₗᵢ[ℝ] Plane)
     have hpres : planeOrientation.kahler (fh a) (fh (fk a)) =
         planeOrientation.kahler a (fk a) :=
       planeOrientation.kahler_comp_linearIsometryEquiv fh
@@ -215,7 +215,7 @@ lemma rotationParameter_injective (G : PlaneGroup) :
       canonicalUnit_ne_zero
   let a : Plane := Plane.canonicalRealBasis 0
   have hz : planeOrientation.kahler a
-      (((h.1 : Plane ≃ₗᵢ[ℝ] Plane) a) - ((k.1 : Plane ≃ₗᵢ[ℝ] Plane) a)) = 0 := by
+      (((h.val : Plane ≃ₗᵢ[ℝ] Plane) a) - ((k.val : Plane ≃ₗᵢ[ℝ] Plane) a)) = 0 := by
     rw [map_sub]
     exact sub_eq_zero.mpr (by simpa [rotationParameter, a] using hhk)
   rcases planeOrientation.eq_zero_or_eq_zero_of_kahler_eq_zero hz with ha | ha
@@ -280,10 +280,10 @@ lemma pointGroup_reversing_conjugates_to_inverse
     (G : PlaneGroup) (s : pointGroup G.carrier)
     (hs : s ∉ orientationPreservingPointGroup G)
     (r : orientationPreservingPointGroup G) :
-    s * r.1 * s⁻¹ = (r.1)⁻¹ := by
+    s * r.val * s⁻¹ = (r.val)⁻¹ := by
   apply Subtype.ext
   exact negative_conjugates_positive_to_inverse
-    (s : Plane ≃ₗᵢ[ℝ] Plane) (r.1 : Plane ≃ₗᵢ[ℝ] Plane)
+    (s : Plane ≃ₗᵢ[ℝ] Plane) (r.val : Plane ≃ₗᵢ[ℝ] Plane)
     (pointGroup_det_neg_of_not_mem_orientationPreserving G s hs)
     (orientationPreserving_det_pos G r)
 
@@ -302,7 +302,7 @@ lemma pointGroup_rotation_or_reflection_mul
     (hs : s ∉ orientationPreservingPointGroup G)
     (g : pointGroup G.carrier) :
     g ∈ orientationPreservingPointGroup G ∨
-      ∃ r : orientationPreservingPointGroup G, g = s * r.1 := by
+      ∃ r : orientationPreservingPointGroup G, g = s * r.val := by
   by_cases hg : g ∈ orientationPreservingPointGroup G
   · exact Or.inl hg
   · right
@@ -318,7 +318,7 @@ lemma pointGroup_rotation_or_reflection_mul
       change 0 < ((pointGroupDet G (s⁻¹ * g) : ℝˣ) : ℝ)
       rw [map_mul, map_inv]
       simp only [Units.val_mul, Units.val_inv_eq_inv_val]
-      exact mul_pos_of_neg_of_neg (inv_neg''.mpr hsneg') hgneg'
+      exact mul_pos_of_neg_of_neg (inv_neg_iff.mpr hsneg') hgneg'
     refine ⟨⟨r0, hr⟩, ?_⟩
     simp [r0]
 
@@ -336,10 +336,10 @@ structure DihedralData (P : Type*) [Group P] where
   reflection_sq : reflection ^ 2 = 1
   /-- Conjugation by the selected reflection inverts every rotation. -/
   reflection_conjugates : ∀ r : rotations,
-    reflection * r.1 * reflection⁻¹ = (r.1)⁻¹
+    reflection * r.val * reflection⁻¹ = (r.val)⁻¹
   /-- Every element is a rotation or the selected reflection times a rotation. -/
   normal_form : ∀ g : P,
-    g ∈ rotations ∨ ∃ r : rotations, g = reflection * r.1
+    g ∈ rotations ∨ ∃ r : rotations, g = reflection * r.val
 
 /-- A reversing point-group element supplies explicit dihedral generator-and-normal-form data. -/
 def pointGroupDihedralData
@@ -360,7 +360,7 @@ theorem exists_orientationGenerator (G : PlaneGroup) :
       (∀ r, r ∈ Subgroup.zpowers ρ) ∧
       ∀ s : pointGroup G.carrier,
         s ∉ orientationPreservingPointGroup G →
-          s * ρ.1 * s⁻¹ = (ρ.1)⁻¹ := by
+          s * ρ.val * s⁻¹ = (ρ.val)⁻¹ := by
   let _ : IsCyclic (orientationPreservingPointGroup G) :=
     orientationPreserving_isCyclic G
   obtain ⟨ρ, hρ⟩ := IsCyclic.exists_generator
